@@ -1,11 +1,13 @@
-## SOME FUNCTION FOR DECIMAL-BINARY CONVERSIONS ##
+## SOME FUNCTIONS FOR DECIMAL-BINARY CONVERSIONS ##
 from fractions import Fraction
+
 
 class FloatingPointFormat:
     def __init__(self, bias, exponent, fraction):
         self.bias = bias
         self.exponent = exponent
         self.fraction = fraction
+
 
 # Half-precision
 float16 = FloatingPointError(15, 5, 10)
@@ -20,6 +22,7 @@ float256 = FloatingPointFormat(262143, 19, 236)
 # x86 extended-precision
 x86 = FloatingPointFormat(16383, 15, 64)
 
+
 def dec_int_to_bin(dec: int) -> str:
     if dec == 0:
         return "0"
@@ -32,6 +35,7 @@ def dec_int_to_bin(dec: int) -> str:
     
     return bin[::-1]
 
+
 def bin_to_dec_int(number_bin: str) -> int:
     number_dec = 0
 
@@ -40,7 +44,8 @@ def bin_to_dec_int(number_bin: str) -> int:
     
     return number_dec
 
-def bin_ieee_754_to_dec(number_bin: str, format: FloatingPointFormat = float32) -> float:
+
+def float_bin_to_dec(number_bin: str, format: FloatingPointFormat = float32) -> float:
     sign = int(number_bin[0])
     exponent = number_bin[1:format.exponent+1]
     fraction = number_bin[format.exponent+1:]
@@ -66,7 +71,8 @@ def bin_ieee_754_to_dec(number_bin: str, format: FloatingPointFormat = float32) 
     
     return number_dec
 
-def dec_to_bin_ieee_754(number: str, format: FloatingPointFormat = float32) -> str:
+
+def dec_to_float_bin(number: str, format: FloatingPointFormat = float32) -> str:
     sign = "0" if number[0] != "-" else "1"
     
     if number[0] == "-":
@@ -143,10 +149,33 @@ def dec_to_bin_ieee_754(number: str, format: FloatingPointFormat = float32) -> s
 
     return number_bin
 
-number = "-0.7"
-bin = dec_to_bin_ieee_754(number, format=float64)
-print(bin)
-dec = bin_ieee_754_to_dec(bin, format=float64)
+
+def get_format(bits: int) -> FloatingPointFormat:
+    match bits:
+        case 16:
+            return float16
+        case 32:
+            return float32
+        case 64:
+            return float64
+        case 128:
+            return float128
+        case 256:
+            return float256
+        case 80:
+            return x86
+
+
+def print_float_bin(number: str):
+    format = get_format(len(number))
+    print("\033[34m"+number[0]+"\033[0m", end="")
+    print("\033[32m"+number[1:format.exponent+1]+"\033[0m", end="")
+    print("\033[31m"+number[format.exponent+1:]+"\033[0m")
+        
+number = str(1.23456789)
+bin = dec_to_float_bin(number, format=float32)
+print_float_bin(bin)
+dec = float_bin_to_dec(bin, format=float32)
 print(f"{dec:.20f}")
 
 # Test this thing with numpy floating points
